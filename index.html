@@ -3,537 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#800000">
-<title>FitNova | Step Counter & Health Assistant</title>
+<meta name="theme-color" content="#000000">
+<title>Welcome to FitNova</title>
 <style>
-  :root {
-    --page: #000000; --card: #ffffff; --text: #111111; --muted: #4b5563;
-    --accent: #800000; --bright: #a3122a; --soft: #fbeaec; --field: #f3f4f6;
-  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  [hidden] { display: none !important; }
   body {
-    font-family: "Segoe UI", system-ui, sans-serif; color: var(--text);
-    background: var(--page); min-height: 100vh; padding: 0 16px 100px;
+    font-family: "Segoe UI", system-ui, sans-serif; color: #fff;
+    background: radial-gradient(circle at 50% 30%, #800000, #000 60%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 24px;
   }
-  main { max-width: 440px; margin: auto; }
-  header {
-    text-align: center; color: #fff; margin-bottom: 18px; padding: 24px 16px;
-    background: linear-gradient(160deg, #a3122a, #800000 55%, #4a0000);
-    border-radius: 0 0 30px 30px;
-  }
-  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  main { max-width: 380px; width: 100%; }
   .logo {
-    width: 48px; height: 48px; border-radius: 16px; font-size: 1.5rem;
-    display: grid; place-items: center; background: #fff;
+    width: 190px; height: 190px; margin-bottom: 20px;
+    filter: drop-shadow(0 0 22px rgba(190,20,50,.7));
+    animation: appear .9s ease both, pulse 2.4s 1s ease-in-out infinite;
   }
-  h1 { font-size: 2.2rem; color: #fff; }
-  h1 span { color: #fecdd3; }
-  h3 { margin-bottom: 12px; font-size: 1.15rem; }
-  .muted { color: var(--muted); font-size: .86rem; line-height: 1.5; }
-  header .muted { color: #ffe4e6; }
-  main > .muted { color: #d1d5db; }
-  .card { background: var(--card); border-radius: 24px; padding: 18px; margin-bottom: 14px; }
-  button {
-    border: 2px solid var(--accent); border-radius: 16px; padding: 12px; cursor: pointer;
-    font-weight: 700; font-size: .95rem; background: #fff; color: var(--accent);
+  h1 { font-size: 3.4rem; letter-spacing: 1px; animation: rise .7s .4s ease both; }
+  h1 span { color: #f43f5e; }
+  .tagline { margin: 6px 0 14px; font-size: 1.15rem; color: #fecdd3; animation: rise .7s .6s ease both; }
+  .info { color: #d1d5db; line-height: 1.6; margin-bottom: 34px; animation: rise .7s .8s ease both; }
+  a {
+    display: block; padding: 16px; border-radius: 40px; text-decoration: none;
+    font-size: 1.1rem; font-weight: 700; color: #800000; background: #fff;
+    animation: rise .7s 1s ease both;
   }
-  button:active { transform: scale(.96); }
-  button:focus-visible, input:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
-  .primary { background: var(--accent); color: #fff; }
-  .ring { position: relative; width: 240px; height: 240px; margin: auto; }
-  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke-width: 16; }
-  .track { stroke: #d1d5db; }
-  #progress { stroke: var(--bright); stroke-linecap: round; transition: stroke-dashoffset .4s; }
-  .center {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-  }
-  #steps { font-size: 3.6rem; font-weight: 800; }
-  #percent { color: var(--accent); }
-  #status { text-align: center; margin: 14px 0; min-height: 22px; font-weight: 600; }
-  .buttons { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
-  .health { margin-top: 22px; padding-top: 18px; border-top: 2px solid #e5e7eb; }
-  #level { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
-  .info {
-    background: var(--soft); border-left: 5px solid var(--accent);
-    padding: 12px; margin: 10px 0; line-height: 1.5;
-  }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-  .stats .card { margin: 0; font-weight: 600; }
-  .stats strong { display: block; font-size: 1.5rem; margin-top: 5px; color: var(--accent); }
-  .chart { display: flex; gap: 8px; height: 155px; }
-  .day {
-    flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
-    align-items: center; gap: 5px; font-size: .74rem; font-weight: 600;
-  }
-  .bar { width: 100%; min-height: 4px; border-radius: 8px; background: var(--accent); }
-  summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; }
-  label { display: block; margin-top: 14px; font-size: .9rem; font-weight: 600; }
-  input {
-    width: 100%; margin-top: 5px; padding: 11px; border-radius: 12px;
-    border: 2px solid #6b7280; background: var(--field); color: var(--text); font-size: 1rem;
-  }
-  input[type=range] { padding: 0; accent-color: var(--accent); }
-  #preview { width: 100%; margin-top: 12px; }
-
-  .overlay {
-    position: fixed; inset: 0; z-index: 20; display: flex; align-items: center;
-    justify-content: center; padding: 20px; background: rgba(0,0,0,.85);
-  }
-  .popup {
-    background: #fff; border-top: 10px solid var(--accent); border-radius: 28px;
-    padding: 28px 22px; max-width: 360px; text-align: center; animation: pop .35s ease;
-  }
-  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
-  .popup .icon { font-size: 4rem; }
-  .popup h2 { color: var(--accent); margin: 6px 0 10px; }
-  .popup p { line-height: 1.6; margin-bottom: 16px; }
-  .popup button { width: 100%; }
-
-  #chatOpen {
-    position: fixed; right: 18px; bottom: 18px; width: 64px; height: 64px;
-    border: 3px solid #fff; border-radius: 50%; font-size: 1.8rem; z-index: 10;
-    box-shadow: 0 8px 22px rgba(128,0,0,.6);
-  }
-  #chat {
-    position: fixed; right: 12px; bottom: 12px; z-index: 15;
-    width: min(380px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 24px));
-    background: #fff; border: 2px solid var(--bright); border-radius: 24px; overflow: hidden;
-    display: flex; flex-direction: column; box-shadow: 0 14px 45px rgba(0,0,0,.6);
-  }
-  .chat-head {
-    background: var(--accent); color: #fff; padding: 14px 16px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .chat-head button { background: transparent; border: 0; color: #fff; padding: 4px 8px; font-size: 1.2rem; }
-  #messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--field); }
-  .msg { max-width: 85%; padding: 10px 13px; border-radius: 16px; line-height: 1.5; font-size: .92rem; flex-shrink: 0; }
-  .bot { background: #fff; align-self: flex-start; border: 1px solid #9ca3af; }
-  .user { background: var(--accent); color: #fff; align-self: flex-end; }
-  #chips { display: flex; gap: 7px; overflow-x: auto; padding: 9px 12px; }
-  #chips button { white-space: nowrap; padding: 7px 12px; font-size: .8rem; }
-  #chatForm { display: flex; gap: 8px; padding: 0 12px 12px; }
-  #chatForm input { margin: 0; flex: 1; min-width: 0; }
+  a:active { transform: scale(.96); }
+  a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+  @keyframes appear { from { opacity: 0; transform: scale(.4) rotate(-25deg); } }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div class="brand">
-      <div class="logo">⚡</div>
-      <h1>Fit<span>Nova</span></h1>
-    </div>
-    <p>A New Way to Fitness</p>
-    <p class="muted" id="date"></p>
-  </header>
+  <svg class="logo" viewBox="0 0 200 200" role="img" aria-label="FitNova logo">
+    <defs>
+      <linearGradient id="maroon" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#c1123a"/>
+        <stop offset="1" stop-color="#4a0000"/>
+      </linearGradient>
+    </defs>
+    <circle cx="100" cy="100" r="92" fill="url(#maroon)"/>
+    <circle cx="100" cy="100" r="74" fill="none" stroke="#fff" stroke-width="7"
+            stroke-linecap="round" stroke-dasharray="350 115" transform="rotate(-50 100 100)"/>
+    <path d="M62 148 V58 H132 L122 78 H86 V94 H116 L106 114 H86 V148 Z" fill="#fff"/>
+    <path d="M142 38 L148 54 L164 60 L148 66 L142 82 L136 66 L120 60 L136 54 Z" fill="#fda4af"/>
+  </svg>
 
-  <section class="card">
-    <div class="ring">
-      <svg viewBox="0 0 200 200">
-        <circle class="track" cx="100" cy="100" r="88"/>
-        <circle id="progress" cx="100" cy="100" r="88"/>
-      </svg>
-      <div class="center">
-        <span class="muted">TODAY</span>
-        <span id="steps">0</span>
-        <span class="muted">of <span id="goalText">7000</span> steps</span>
-        <strong id="percent">0%</strong>
-      </div>
-    </div>
-    <p id="status">Tap Start and begin walking.</p>
-    <div class="buttons">
-      <button id="toggle" class="primary">▶ Start Walking</button>
-      <button id="reset">↺ Reset</button>
-    </div>
-  </section>
-
-  <section class="stats">
-    <div class="card">📍 Distance<strong><span id="distance">0.00</span> km</strong></div>
-    <div class="card">🔥 Calories (est.)<strong><span id="calories">0</span> kcal</strong></div>
-    <div class="card">⏱️ Session Time<strong id="time">00:00</strong></div>
-    <div class="card">⚡ Goal Streak<strong><span id="streak">0</span> days</strong></div>
-  </section>
-
-  <section class="card">
-    <h3>📊 Last 7 Days</h3>
-    <div class="chart" id="chart"></div>
-  </section>
-
-  <details class="card">
-    <summary>⚙️ Settings</summary>
-    <label>Daily Goal (steps)<input type="number" id="goal" min="100" max="100000"></label>
-    <label>Step Length (cm)<input type="number" id="stride" min="30" max="150"></label>
-    <label>Body Weight (kg)<input type="number" id="weight" min="20" max="250"></label>
-    <label>Sensitivity<input type="range" id="sensitivity" min="1" max="10"></label>
-    <button id="preview">Preview Milestone Message</button>
-
-    <div class="health">
-      <h3>❤️ Activity Health Check</h3>
-      <p id="level"></p>
-      <p class="info" id="advice"></p>
-      <p class="info" id="next"></p>
-      <p class="info" id="average"></p>
-      <p class="muted">This checks walking activity for adults only. It cannot tell whether you are healthy or diagnose any condition.</p>
-    </div>
-  </details>
-
-  <p class="muted">Keep this page open and the screen on while walking.</p>
+  <h1>Fit<span>Nova</span></h1>
+  <p class="tagline">A New Way to Fitness</p>
+  <p class="info">Count your steps, track your progress and get simple health information.</p>
+  <a href="app.html">Get Started →</a>
 </main>
-
-<div class="overlay" id="popup" role="dialog" aria-modal="true" hidden>
-  <div class="popup">
-    <div class="icon" id="popIcon"></div>
-    <h2 id="popTitle"></h2>
-    <p id="popText"></p>
-    <button class="primary" id="popClose">Keep Going 💪</button>
-  </div>
-</div>
-
-<button id="chatOpen" class="primary" aria-label="Open health chatbot">💬</button>
-
-<section id="chat" hidden>
-  <div class="chat-head">
-    <div><strong>🩺 Nova Health Buddy</strong><br><small>General health information only</small></div>
-    <button id="chatClose" aria-label="Close chat">✕</button>
-  </div>
-  <div id="messages" aria-live="polite"></div>
-  <div id="chips"></div>
-  <form id="chatForm">
-    <input id="chatInput" placeholder="Ask a health question..." maxlength="200" autocomplete="off">
-    <button class="primary">Send</button>
-  </form>
-</section>
-
-<script>
-const $ = id => document.getElementById(id);
-const KEY = "stepflow-mint"; // kept so your saved steps are not lost
-const LENGTH = 2 * Math.PI * 88;
-
-/* ---------- Milestone messages ---------- */
-const MILESTONES = {
-  1: ["🌱", "You have started moving. As a daily habit, each extra 1,000 steps is linked with a lower risk of early death."],
-  2: ["🚶", "You broke up your sitting time. Keep going, because more walking brings more benefit."],
-  3: ["❤️", "Nice progress. Research links daily walking above about 2,300 steps with better heart health outcomes."],
-  4: ["👍", "Around 4,000 daily steps is linked with clearly better health than about 2,000."],
-  5: ["⭐", "5,000 steps done. You are building a solid walking habit."],
-  6: ["🔥", "6,000 steps! This is a strong activity level, especially for older adults."],
-  7: ["❤️", "Excellent! Regular 7,000 step days are linked with lower risk of heart disease, dementia and early death."],
-  8: ["🥇", "8,000 steps! You are going beyond a very useful health target."],
-  9: ["🚀", "Amazing effort. You are close to 10,000 steps."],
-  10: ["🏆", "10,000 steps! Outstanding activity. Remember to hydrate and rest."]
-};
-
-/* ---------- Data ---------- */
-let data = { goal: 7000, stride: 70, weight: 60, sensitivity: 5, history: {} };
-try {
-  const saved = JSON.parse(localStorage.getItem(KEY));
-  if (saved) data = { ...data, ...saved };
-} catch (e) {}
-
-let running = false, baseline = null, smooth = 0, armed = true, lastStep = 0;
-let received = false, timer, sensorTimer, wakeLock = null;
-
-function daysAgo(n) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d;
-}
-function dateKey(d = new Date()) {
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  return `${d.getFullYear()}-${m}-${String(d.getDate()).padStart(2, "0")}`;
-}
-function today() {
-  return data.history[dateKey()] ||= { steps: 0, seconds: 0 };
-}
-function stepsOn(n) {
-  return data.history[dateKey(daysAgo(n))]?.steps || 0;
-}
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-}
-function getStreak() {
-  let n = stepsOn(0) >= data.goal ? 0 : 1, count = 0;
-  while (stepsOn(n) >= data.goal) { count++; n++; }
-  return count;
-}
-function activity(steps) {
-  if (steps >= 10000) return ["🏆 Very Active", "Excellent walking activity. Balance it with rest, water and good food."];
-  if (steps >= 7000) return ["❤️ Healthy Walking Target", "Great level. Try to stay consistent on most days."];
-  if (steps >= 4000) return ["👍 Good Progress", "You are doing well. A few short walks can take you toward 7,000."];
-  if (steps >= 2000) return ["🚶 Low Activity", "Add a 10 minute walk and slowly increase your daily steps."];
-  return ["🌱 Very Low So Far", "Start small. Stand up and take a short walk if you feel well."];
-}
-
-/* ---------- Screen ---------- */
-function render() {
-  const t = today();
-  const ratio = t.steps / data.goal;
-
-  $("date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  $("steps").textContent = t.steps;
-  $("goalText").textContent = data.goal;
-  $("percent").textContent = ratio >= 1 ? "Goal reached! 🎉" : Math.floor(ratio * 100) + "%";
-  $("progress").style.strokeDasharray = LENGTH;
-  $("progress").style.strokeDashoffset = LENGTH * (1 - Math.min(ratio, 1));
-
-  const [title, advice] = activity(t.steps);
-  $("level").textContent = title;
-  $("advice").textContent = advice;
-  const next = (Math.floor(t.steps / 1000) + 1) * 1000;
-  $("next").textContent = `🎯 ${next - t.steps} steps until your ${next} step message`;
-
-  const past = [1, 2, 3, 4, 5, 6, 7].map(stepsOn).filter(s => s > 0);
-  if (past.length) {
-    const avg = Math.round(past.reduce((a, b) => a + b, 0) / past.length);
-    $("average").textContent = `📈 Recent average (recorded days before today): ${avg} steps. ${activity(avg)[0]}`;
-  } else {
-    $("average").textContent = "📈 Your recent average will appear after you record more days.";
-  }
-
-  $("distance").textContent = (t.steps * data.stride / 100000).toFixed(2);
-  $("calories").textContent = Math.round(t.steps * data.weight * 0.0005);
-  $("time").textContent = [Math.floor(t.seconds / 60), t.seconds % 60]
-    .map(v => String(v).padStart(2, "0")).join(":");
-  $("streak").textContent = getStreak();
-
-  const week = [6, 5, 4, 3, 2, 1, 0].map(n => ({
-    label: daysAgo(n).toLocaleDateString("en-US", { weekday: "short" }),
-    steps: stepsOn(n)
-  }));
-  const max = Math.max(data.goal, ...week.map(d => d.steps));
-  $("chart").innerHTML = week.map(d => `
-    <div class="day">
-      <span>${d.steps}</span>
-      <div class="bar" style="height:${d.steps / max * 95}px"></div>
-      <span>${d.label}</span>
-    </div>`).join("");
-}
-
-function showMilestone(number) {
-  const [icon, text] = MILESTONES[number] ||
-    ["🌟", "Another 1,000 steps! Listen to your body, drink water and rest if you feel tired or sore."];
-  $("popIcon").textContent = icon;
-  $("popTitle").textContent = `${(number * 1000).toLocaleString("en-US")} Steps Completed!`;
-  $("popText").textContent = text;
-  $("popup").hidden = false;
-  navigator.vibrate?.([200, 100, 200]);
-}
-
-/* ---------- Step sensor ---------- */
-function onMotion(event) {
-  const a = event.accelerationIncludingGravity;
-  if (!a || a.x === null) return;
-  if (!received) {
-    received = true;
-    $("status").textContent = "Counting... keep walking! 🚶";
-  }
-  const force = Math.hypot(a.x, a.y, a.z);
-  if (baseline === null) baseline = smooth = force;
-  baseline = baseline * 0.95 + force * 0.05;
-  smooth = smooth * 0.7 + force * 0.3;
-
-  const change = smooth - baseline;
-  const threshold = 2.3 - data.sensitivity * 0.18;
-  const now = Date.now();
-
-  if (armed && change > threshold && now - lastStep > 300) {
-    armed = false;
-    lastStep = now;
-    const t = today();
-    t.steps++;
-    const reached = Math.floor(t.steps / 1000);
-    if (reached > (t.notified || 0)) {
-      t.notified = reached;
-      showMilestone(reached);
-    }
-    save();
-    render();
-  } else if (change < threshold * 0.3) {
-    armed = true;
-  }
-}
-
-async function keepAwake() {
-  try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (e) {}
-}
-
-async function start() {
-  if (!window.DeviceMotionEvent) {
-    $("status").textContent = "Motion sensor is not supported on this device.";
-    return;
-  }
-  if (typeof DeviceMotionEvent.requestPermission === "function") {
-    try {
-      if (await DeviceMotionEvent.requestPermission() !== "granted") throw new Error();
-    } catch (e) {
-      $("status").textContent = "Motion permission was not granted.";
-      return;
-    }
-  }
-  running = true;
-  received = false;
-  baseline = null;
-  armed = true;
-  window.addEventListener("devicemotion", onMotion);
-  $("toggle").textContent = "⏸ Pause";
-  $("status").textContent = "Waiting for sensor...";
-  sensorTimer = setTimeout(() => {
-    if (!received) $("status").textContent = "No sensor data. Please try on a mobile phone.";
-  }, 2500);
-  timer = setInterval(() => {
-    if (received && !document.hidden) {
-      today().seconds++;
-      save();
-      render();
-    }
-  }, 1000);
-  keepAwake();
-}
-
-function pause() {
-  running = false;
-  window.removeEventListener("devicemotion", onMotion);
-  clearInterval(timer);
-  clearTimeout(sensorTimer);
-  wakeLock?.release().catch(() => {});
-  wakeLock = null;
-  $("toggle").textContent = "▶ Start Walking";
-  $("status").textContent = "Paused.";
-}
-
-/* ---------- Health chatbot ---------- */
-const TOPICS = [
-  { keys: ["hello", "hi", "hey", "salam", "assalam"], answer: "Hello! Ask me about steps, exercise, water, sleep, food, BMI or common health concerns." },
-  { keys: ["my steps", "my health", "my activity", "how am i", "meri health"], answer: () => {
-      const s = today().steps;
-      return `You have ${s} steps today. ${activity(s)[0]}: ${activity(s)[1]} This shows activity only, not your overall health.`;
-  } },
-  { keys: ["how many steps", "steps", "step", "target", "kitne qadam"], answer: "About 7,000 daily steps is a useful target for many adults. If you walk much less, increase slowly. Even small increases help." },
-  { keys: ["walking", "walk", "benefit", "benefits", "chalna"], answer: "Regular walking supports heart health, blood sugar control, mood, sleep and fitness." },
-  { keys: ["exercise", "workout", "physical activity", "warzish", "gym"], answer: "Adults are advised to do at least 150 minutes of moderate activity each week, plus muscle strengthening on 2 or more days." },
-  { keys: ["child", "children", "kids", "bachay"], answer: "Children and teenagers aged 5 to 17 should average at least 60 minutes of moderate to vigorous activity a day." },
-  { keys: ["elderly", "old age", "older", "senior", "buzurg"], answer: "Older adults benefit from walking plus balance and strength exercises. They should stay within their ability and ask a doctor if they have health conditions." },
-  { keys: ["warm up", "warmup", "stretch", "stretching", "cool down"], answer: "Warm up with 5 minutes of easy walking and gentle movements. Slow down gradually at the end and stretch lightly." },
-  { keys: ["water", "hydration", "drink", "pani"], answer: "Water needs depend on body size, weather and activity. Drink regularly, more in heat. Pale yellow urine usually suggests good hydration. Follow your doctor's limit if you have kidney or heart disease." },
-  { keys: ["sleep", "neend", "insomnia"], answer: "Most adults need at least 7 hours of sleep. Keep a regular schedule and reduce screens and caffeine before bed. See a doctor if sleep problems continue." },
-  { keys: ["diet", "food", "eat", "nutrition", "khana", "healthy food"], answer: "Eat a variety of vegetables, fruit, whole grains, beans and protein foods. Limit sugary drinks, extra salt and fried food." },
-  { keys: ["calories", "calorie"], answer: "Calories burned depend on weight, speed and distance. The number on this app is only a rough estimate." },
-  { keys: ["weight", "fat", "obesity", "wazan"], answer: "Healthy weight management combines balanced food, regular activity and good sleep. Avoid crash diets. A doctor or dietitian can give personal advice." },
-  { keys: ["bmi", "body mass index"], answer: "BMI = weight in kg divided by height in metres squared. For adults, 18.5 to 24.9 is the standard healthy range, and lower cut-offs are often used for Asian people. BMI is only a screening tool." },
-  { keys: ["heart", "cholesterol", "dil"], answer: "Protect your heart with regular activity, balanced food, no smoking and regular checkups. Chest pain needs urgent medical help." },
-  { keys: ["blood pressure", "bp", "hypertension"], answer: "High blood pressure often has no symptoms, so get it checked. Less salt and regular activity help. Do not stop prescribed medicine without your doctor." },
-  { keys: ["diabetes", "sugar", "glucose", "shugar"], answer: "Activity and balanced food help control blood sugar. People with diabetes should check their feet and ask their doctor about safe exercise." },
-  { keys: ["stress", "anxiety", "depression", "mood", "tension"], answer: "Walking, sleep and talking with someone you trust can help with stress. If low mood or worry lasts two weeks or affects daily life, see a health professional." },
-  { keys: ["pain", "knee", "foot", "leg", "back", "dard"], answer: "Rest if walking causes pain and wear comfortable shoes. See a doctor for severe pain, swelling, injury, or pain that does not improve." },
-  { keys: ["headache", "sar dard"], answer: "Rest and drink water. Get urgent care for a sudden severe headache, or one with weakness, confusion, stiff neck or vision loss." },
-  { keys: ["fever", "bukhar"], answer: "Rest and take fluids. See a doctor if fever is 39.4°C (103°F) or higher, lasts over 3 days, or comes with serious symptoms. A baby under 3 months with fever needs urgent care." },
-  { keys: ["sitting", "screen", "eyes", "posture"], answer: "Take short movement breaks from sitting. For your eyes, every 20 minutes look about 20 feet away for 20 seconds." },
-  { keys: ["smoking", "smoke", "cigarette"], answer: "Quitting smoking benefits your health at any age. A doctor can help you make a quitting plan." },
-  { keys: ["pregnant", "pregnancy"], answer: "Many pregnant women can stay active, but check with your doctor or midwife first." },
-  { keys: ["medicine", "medication", "tablet", "dose", "dawai"], answer: "I cannot recommend medicines or doses. Please ask a doctor or pharmacist." },
-  { keys: ["thanks", "thank you", "shukriya"], answer: "You are welcome. Stay healthy! ❤️" }
-];
-
-const EMERGENCY = ["chest pain", "cant breathe", "cannot breathe", "difficulty breathing", "shortness of breath", "unconscious", "fainted", "stroke", "heart attack", "heavy bleeding", "seizure", "poison", "seene mein dard", "saans"];
-const CRISIS = ["suicide", "kill myself", "end my life", "self harm", "hurt myself", "want to die", "khudkushi"];
-
-function reply(question) {
-  const text = " " + question.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
-  const has = word => text.includes(" " + word + " ");
-
-  if (CRISIS.some(has))
-    return "I am really sorry you are feeling this way. Please call 1122 or local emergency services now, go to the nearest hospital, and tell someone you trust so you are not alone.";
-  if (EMERGENCY.some(has))
-    return "⚠️ This may be an emergency. Call 1122 (or your local emergency number) or go to the nearest hospital now.";
-
-  let best = null, score = 0;
-  TOPICS.forEach(topic => {
-    const points = topic.keys.filter(has).reduce((sum, k) => sum + k.length, 0);
-    if (points > score) { best = topic; score = points; }
-  });
-  if (!best)
-    return "Sorry, I can only answer the health topics I know, such as steps, exercise, water, sleep, diet, BMI, blood pressure, diabetes, stress, pain and fever. For anything else about your health, please ask a doctor.";
-  return typeof best.answer === "function" ? best.answer() : best.answer;
-}
-
-function addMessage(text, who) {
-  const div = document.createElement("div");
-  div.className = "msg " + who;
-  div.textContent = text;
-  $("messages").appendChild(div);
-  $("messages").scrollTop = $("messages").scrollHeight;
-}
-
-function ask(question) {
-  addMessage(question, "user");
-  const answer = reply(question);
-  setTimeout(() => addMessage(answer, "bot"), 300);
-}
-
-["My health", "How many steps?", "Water", "Sleep", "BMI", "Diet", "Knee pain"].forEach(label => {
-  const chip = document.createElement("button");
-  chip.type = "button";
-  chip.textContent = label;
-  chip.onclick = () => ask(label);
-  $("chips").appendChild(chip);
-});
-
-$("chatOpen").onclick = () => {
-  $("chat").hidden = false;
-  $("chatOpen").hidden = true;
-  if (!$("messages").children.length)
-    addMessage("Hi! I am Nova Health Buddy ❤️ I answer general health questions. I am not a doctor.", "bot");
-};
-$("chatClose").onclick = () => {
-  $("chat").hidden = true;
-  $("chatOpen").hidden = false;
-};
-$("chatForm").onsubmit = event => {
-  event.preventDefault();
-  const question = $("chatInput").value.trim();
-  if (!question) return;
-  $("chatInput").value = "";
-  ask(question);
-};
-
-/* ---------- Buttons and settings ---------- */
-$("toggle").onclick = async () => {
-  $("toggle").disabled = true;
-  if (running) pause();
-  else await start();
-  $("toggle").disabled = false;
-};
-$("reset").onclick = () => {
-  if (!confirm("Reset today's steps?")) return;
-  data.history[dateKey()] = { steps: 0, seconds: 0 };
-  save();
-  render();
-};
-$("popClose").onclick = () => $("popup").hidden = true;
-$("preview").onclick = () => showMilestone(1);
-
-["goal", "stride", "weight", "sensitivity"].forEach(id => {
-  const input = $(id);
-  input.value = data[id];
-  input.onchange = () => {
-    const value = Number(input.value);
-    if (value >= Number(input.min) && value <= Number(input.max)) data[id] = value;
-    input.value = data[id];
-    save();
-    render();
-  };
-});
-
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    if (running) keepAwake();
-    render();
-  }
-});
-
-render();
-</script>
 </body>
 </html>
